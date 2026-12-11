@@ -1,0 +1,6 @@
+# Library and font files only change when they are replaced by hand.
+/vendor/*
+  Cache-Control: public, max-age=604800
+
+/fonts/*
+  Cache-Control: public, max-age=604800

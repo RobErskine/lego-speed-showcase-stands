@@ -1,0 +1,10 @@
+// Static site, no build step. Cloudflare Workers serves the repository root as-is,
+// minus the files listed in .assetsignore.
+{
+  "$schema": "https://unpkg.com/wrangler@4.57.0/config-schema.json",
+  "name": "lego-speed-showcase-stands",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  }
+}

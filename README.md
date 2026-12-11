@@ -14,7 +14,13 @@ Then open <http://localhost:8000>.
 
 ## Deploy
 
-Netlify serves the repository root as-is (`netlify.toml`). Connect the repo, or drag the folder onto the Netlify dashboard.
+Cloudflare Workers serves the repository root as static assets (`wrangler.jsonc`). Files that are not part of the site are listed in `.assetsignore`, and cache headers live in `_headers`.
+
+Workers Builds is connected to this GitHub repo: a push to `main` deploys to production at <https://lego-speed-showcase-stands.bfmw-dev.workers.dev>, and a push to any other branch uploads a preview version. To deploy by hand:
+
+```sh
+npx wrangler deploy
+```
 
 ## Sharing a design
 
