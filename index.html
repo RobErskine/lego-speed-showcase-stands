@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speed Champions Showcase</title>
+  <meta name="description" content="Design a custom display stand for your Speed Champions car and download it for 3D printing.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 26 L29 26 L29 8 Z' fill='%232a6fdb'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js" } }
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <h1>Speed Champions Showcase</h1>
+    <p>Design a display stand for your car, then 3D print it.</p>
+  </header>
+
+  <section class="viewer" id="viewer" aria-label="3D preview of the stand">
+    <canvas></canvas>
+    <p class="viewer-status" id="status" role="status">Loading…</p>
+    <p class="viewer-fallback">The 3D preview needs WebGL, which this browser has turned off. You can still download the STL.</p>
+    <button type="button" class="quiet viewer-reset" id="reset-view">Reset view</button>
+  </section>
+
+  <form class="controls" id="controls" autocomplete="off">
+    <fieldset>
+      <legend>Name plate</legend>
+      <label class="field">
+        <span class="label">Car name</span>
+        <input type="text" data-param="text" placeholder="Bugatti Vision GT" spellcheck="false">
+      </label>
+      <div class="field">
+        <span class="label"><label for="font">Font</label>
+          <label class="link" for="font-file">Use your own…</label></span>
+        <select id="font" data-param="font"></select>
+        <input type="file" id="font-file" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" class="visually-hidden">
+      </div>
+      <div class="field">
+        <span class="label" id="style-label">Lettering</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="style-label">
+          <label><input type="radio" name="textStyle" value="raised" data-param="textStyle"><span>Raised</span></label>
+          <label><input type="radio" name="textStyle" value="engraved" data-param="textStyle"><span>Engraved</span></label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Car</legend>
+      <label class="field">
+        <span class="label">Length <output data-out="carLength" data-unit=" mm"></output></span>
+        <input type="range" data-param="carLength">
+      </label>
+      <label class="field">
+        <span class="label">Width <output data-out="carWidth" data-unit=" mm"></output></span>
+        <input type="range" data-param="carWidth">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Tilt</legend>
+      <label class="field">
+        <span class="label">Along the car <output data-out="pitch" data-unit="°"></output></span>
+        <input type="range" data-param="pitch">
+      </label>
+      <label class="field">
+        <span class="label">Toward you <output data-out="roll" data-unit="°"></output></span>
+        <input type="range" data-param="roll">
+      </label>
+    </fieldset>
+
+    <details>
+      <summary>Fine tuning</summary>
+
+      <fieldset>
+        <legend>Lettering</legend>
+        <label class="check"><input type="checkbox" data-param="textAuto"><span>Size to fit the wall</span></label>
+        <label class="field">
+          <span class="label">Letter height <output data-out="textSize" data-unit=" mm"></output></span>
+          <input type="range" data-param="textSize">
+        </label>
+        <label class="field">
+          <span class="label">Position along wall <output data-out="textPos" data-unit="%"></output></span>
+          <input type="range" data-param="textPos">
+        </label>
+        <label class="field">
+          <span class="label">Depth <output data-out="textDepth" data-unit=" mm"></output></span>
+          <input type="range" data-param="textDepth">
+        </label>
+        <label class="check"><input type="checkbox" data-param="textSlope"><span>Follow the slope</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Stand</legend>
+        <label class="field">
+          <span class="label">Base height <output data-out="base" data-unit=" mm"></output></span>
+          <input type="range" data-param="base">
+        </label>
+        <label class="field">
+          <span class="label">Lip height <output data-out="lipHeight" data-unit=" mm"></output></span>
+          <input type="range" data-param="lipHeight">
+        </label>
+        <div class="field">
+          <span class="label" id="low-label">Low end</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="low-label">
+            <label><input type="radio" name="lowEnd" value="left" data-param="lowEnd"><span>Left</span></label>
+            <label><input type="radio" name="lowEnd" value="right" data-param="lowEnd"><span>Right</span></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Driver</legend>
+        <label class="check"><input type="checkbox" data-param="driver"><span>Driver platform</span></label>
+        <label class="field">
+          <span class="label">Position along wall <output data-out="driverPos" data-unit="%"></output></span>
+          <input type="range" data-param="driverPos">
+        </label>
+        <label class="field">
+          <span class="label">Stud fit <output data-out="studFit" data-unit=" mm" data-signed></output></span>
+          <input type="range" data-param="studFit">
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Preview</legend>
+        <label class="check"><input type="checkbox" data-param="ghost"><span>Show car and driver outlines</span></label>
+      </fieldset>
+
+      <button type="button" class="quiet" id="reset-all">Reset everything</button>
+    </details>
+
+    <details>
+      <summary>Printing tips</summary>
+      <ul class="tips">
+        <li>Print it as it sits, flat on its base. No supports needed.</li>
+        <li>10–15% infill is plenty.</li>
+        <li>Thinner layers (0.12–0.16 mm) make the sloped top smoother.</li>
+        <li>If the driver is loose on the studs, raise Stud fit. If he will not go on, lower it.</li>
+      </ul>
+    </details>
+  </form>
+
+  <div class="actions">
+    <div class="notes" id="notes" role="status"></div>
+    <div class="actions-row">
+      <span class="readout" id="readout" title="Width × depth × height"></span>
+      <button type="button" class="primary" id="download" disabled>Download STL</button>
+    </div>
+  </div>
+
+  <footer class="legal">Fan-made. LEGO® and Speed Champions are trademarks of the LEGO Group, which does not sponsor, authorize or endorse this site.</footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
